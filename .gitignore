@@ -47,8 +47,9 @@
 *.webp
 !wimlib/source/wimlib-1.14.5.tar.gz
 
-# Local-only publish helper; never add this script to GitHub
+# Local-only publish helpers; never add these scripts to GitHub
 /push-to-github.bat
+/push-helper-preflight.ps1
 
 # IDE, operating-system, and temporary files
 /.vs/
