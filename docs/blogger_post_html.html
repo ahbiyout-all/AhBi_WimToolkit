@@ -1,0 +1,241 @@
+<!-- [제목] -->
+<h2>[유틸리티] AhBi_WimToolkit v1.20.0 배포 안내 (Windows 설치 프로그램·GitHub Releases 업데이트)</h2>
+
+<!-- [본문] -->
+<h3>소개 및 주요 기능</h3>
+<p>
+  Windows 설치 ISO 파일에 포함된 <code>install.wim</code> 또는 <code>install.esd</code> 파일은 용량이 4GB를 초과하는 경우가 많아, FAT32 포맷의 USB 메모리에 그대로 복사할 수 없습니다.<br />
+  <strong>WIM/ESD 이미지 분할 및 통합 관리 도구(AhBi_WimToolkit) v1.20.0</strong>은 복잡한 <code>DISM</code> 명령어 없이 GUI에서 이미지 분할·병합·변환·에디션 추출·폴더 캡처·최적화·무결성 검증까지 처리할 수 있는 <strong>Windows 전용</strong> 유틸리티입니다. WinForms/.NET Framework, DISM 및 Windows 배포 도구에 의존하므로 Android APK와 iOS 앱은 지원하지 않습니다.
+</p>
+<ul>
+  <li><strong>원스톱 부팅 USB 제작 &amp; ISO 마운트</strong>: <code>.iso</code> 파일을 드롭하면 자동 마운트되며, ISO 부팅 파일 복사 ➔ <code>install.wim</code> 4000MB 분할 ➔ SHA-256 생성 및 자동 검증을 원클릭으로 실행할 수 있습니다.</li>
+  <li><strong>USB 대상 안전 확인 및 복사 검증</strong>: 드라이브 문자·볼륨명·종류·파일시스템·용량·여유 공간을 표시하고, 내부/고정 디스크와 미지원 파일시스템을 거부합니다. ISO 필수 파일과 FAT32 제한을 사전 점검하고, 충돌 파일을 확인한 뒤 복사하며, 복사 후 파일 수·필수 파일·각 파일 SHA-256을 확인합니다. 기존의 다른 USB 파일은 삭제하지 않습니다.</li>
+  <li><strong>이미지 요약 미리보기 &amp; SHA-256 검증</strong>: 파일 선택 시 에디션 수와 대표 에디션명을 한 줄로 미리 확인하며, 분할 직후 자동 무결성 검증(<code>Auto-Verify</code>)을 지원합니다.</li>
+  <li><strong>SWM 병합 · 포맷 변환 · 폴더 캡처 · 유지보수</strong>: <code>.swm</code> 병합, WIM ↔ ESD 변환, <code>Index</code> 추출, <strong>폴더 ➔ WIM 캡처</strong>(새 Index 이름/설명 입력 및 실제 결과 조회), <strong>WIM 다이어트</strong>, <strong>DISM 마운트 정리(<code>/Cleanup-Wim</code>)</strong>, <strong>배치(<code>.bat</code>) 스크립트 내보내기</strong>를 지원합니다.</li>
+  <li><strong>Windows OS 원본 볼륨 찾기</strong>: 캡처 탭에서 Windows/Storage 볼륨을 읽기 전용으로 검색하고 OS 표식, 볼륨 레이블, 디스크/파티션 식별 정보, 현재/오프라인/알 수 없음 상태 및 차단 사유를 표시합니다. 원본 경로는 사용자가 직접 선택한 경우에만 설정되며 수동 폴더 찾아보기는 유지됩니다. 현재 실행 중인 Windows 볼륨은 별도 확인이 필요하고 출력 위치는 자동 선택하지 않습니다.</li>
+  <li><strong>Index 선택 검증</strong>: 적용, 변환/추출 및 마운트 전에 DISM에서 실제 이미지 인덱스와 에디션 이름을 조회해 <code>Index n — Name</code> 목록으로 표시합니다. 원본 변경, 빈 목록 또는 조회 실패 시 실행하지 않으며 <code>all</code>은 명시적으로 선택할 수 있습니다.</li>
+  <li><strong>WIM Apply 선택 대상 포맷(선택 기능)</strong>: 기본 해제이며, Windows 데이터 파티션과 NTFS를 사용자가 명시적으로 선택하고 최종 데이터 삭제 확인을 해야 합니다. 포맷 직전 디스크·파티션·볼륨을 다시 확인하고 선택한 Windows 파티션만 처리합니다. 별도 부팅 대상, EFI System, MBR Active, 현재 Windows 볼륨, 현재 시스템/부팅 디스크와 불명확한 파티션은 차단하며, 포맷 실패 시 Apply를 중단하고 이후 Apply 실패·취소 시 데이터 손실 상태를 알립니다.</li>
+  <li><strong>메인 탭 파티션 초기화 도우미</strong>: 네 가지 GPT/MBR 표준·권장 프리셋을 제공합니다. 목록에는 인벤토리 근거에 따른 파티션 역할을 실제 번호 순으로 <code>EFI+MSR+Windows</code>처럼 표시하며, 미분류와 구조 조회 실패를 구분합니다. 선택 상세에는 실제 번호와 역할이 각각 유지됩니다. 보이는 DiskPart 미리보기는 제거했지만 최종 OK/Cancel 확인, 실행 직전 재검증 및 내부 스크립트 생성·검증은 유지합니다. 결과 로그와 WIM Apply 복귀 동작도 유지됩니다.</li>
+  <li><strong>언마운트 오류 상태 보존</strong>: <code>/Commit</code> 또는 <code>/Discard</code>가 실패하면 HRESULT, DISM 출력, 현재 마운트 목록, 마운트 폴더·관리자·ScratchDir 상태와 최근 DISM 로그를 남깁니다. 실패 명령을 자동 반복하거나 강제 정리하지 않습니다. Commit은 변경을 저장하고 Discard는 변경을 버리므로, 실패 후 성공 여부를 추정하지 말고 상태를 확인해야 합니다.</li>
+  <li><strong>마운트 상태 관리자</strong>: 마운트 폴더, 원본 이미지, Index, 읽기/쓰기 모드 및 DISM 상태를 표와 원본 출력으로 조회합니다. 상태 조회는 읽기 전용입니다.</li>
+  <li><strong>격리된 VHDX 테스트</strong>: 새 동적 VHDX만 생성해 GPT/NTFS와 테스트 파일 쓰기를 확인한 뒤 분리합니다. 로컬 고정 NTFS, 관리자 권한 및 Hyper-V VHD cmdlet이 필요하며 기존 파일이나 물리 디스크를 변경하지 않습니다. 만들어진 VHDX 파일은 자동 삭제하지 않습니다.</li>
+  <li><strong>작업 전 사전 점검</strong>: 경로 충돌, 여유 공간, 파일시스템, 선택 Index 및 적용 시 펌웨어/파티션 선택을 확인합니다. 불확실한 공간 상태는 안내 후 사용자가 확인해야 진행합니다.</li>
+  <li><strong>확장된 autounattend.xml 생성기</strong>: 알려진 Setup pass/구조 검증, Windows SIM(ADK) 검증 안내, UEFI/GPT·BIOS/MBR 템플릿, Enterprise/Personal/Test 및 사용자 프로필, 로컬 계정·드라이버·Dynamic Update 옵션, 이전/이후 미리보기와 Diff, 백업/복원을 제공합니다. 제품 키/암호는 XML에 평문으로 기록될 수 있고, 프로필에는 현재 사용자 DPAPI로 보호합니다. 파티션 삭제와 LabConfig는 기본 적용되지 않으며 별도 확인을 요구합니다.</li>
+  <li><strong>사용자 편의성</strong>: 디스크 여유 공간 사전 검사, <code>보내기(SendTo)</code> 등록, 로그 지우기/저장, 한국어/English 전환, 설정 저장, 완료 알림음·자동 종료, 전체 다크 모드를 제공합니다.</li>
+</ul>
+
+<!-- [업데이트] -->
+<h3>업데이트 내역 (v1.20.0)</h3>
+<p><strong>v1.20.0:</strong> 앱 이름, 실행 파일, 설치 프로그램, 포터블 번들 및 GitHub 공개 문서를 AhBi_WimToolkit으로 일치시켰습니다. GitHub Actions는 Node 24 지원 checkout action을 사용하며 Release 자산은 설치 프로그램 하나만 유지합니다.</p>
+<h3>업데이트 내역 (v1.19.6)</h3>
+<p><strong>v1.19.6:</strong> 파티션 디스크 목록을 두 줄 요약으로 그려 디스크 번호·짧은 모델명·용량과 내장/외장·GPT/MBR·실제 <code>파티션 1+2+3</code> 번호를 읽기 쉽게 표시합니다. 긴 BusType/PNP 분류 근거는 목록에서 빼고 선택 상세로 이동했습니다. <code>파티션 없음</code>과 <code>파티션 확인 불가</code>를 구분합니다. 이전에는 긴 분류 근거가 한 줄 owner-draw 말줄임표를 차지해 파티션 번호 요약이 가려질 수 있었습니다.</p>
+<h3>업데이트 내역 (v1.19.5)</h3>
+<p><strong>v1.19.5:</strong> Windows Storage 볼륨을 비재귀·읽기 전용으로 검색해 OS 설치 표식과 볼륨/파티션 식별 정보를 보여주는 캡처 원본 선택기를 추가했습니다. 사용자가 항목을 직접 선택한 후에만 원본 폴더가 설정되며 수동 폴더 선택은 유지됩니다. 이동식/네트워크/EFI/복구/오프라인/불명확한 항목과 식별 실패는 이유와 함께 차단합니다. 현재 실행 중인 Windows 볼륨 캡처에는 별도 위험 확인을 요구하고 출력 위치는 자동 선택하지 않습니다. 파티션 초기화 탭은 2단계 외장 디스크 안내를 상시 표시하며 실제 파티션 번호를 표시합니다. 실제 볼륨 검색, WIM 캡처 및 디스크 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.19.4)</h3>
+<p><strong>v1.19.4:</strong> wimlib 폴더 캡처 압축 스레드를 감지된 논리 CPU 수에 따라 자동 설정하고, 1–256 범위의 수동 설정을 지원합니다. UI는 감지된 CPU 수와 실제 적용 스레드 수를 표시합니다. 감지 오류 시 자동 모드는 경고와 함께 안전한 1 스레드를 사용하며, DISM 캡처는 이 설정의 영향을 받지 않습니다. 설정·프로필·대기열은 자동/수동 모드와 수동값을 보존합니다. 실제 WIM 캡처는 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.19.3)</h3>
+<p><strong>v1.19.3:</strong> 폴더 캡처 전에 새 WIM Index의 이름과 선택적 설명을 입력합니다. DISM `/Name`·`/Description` 및 wimlib가 지원하는 `IMAGE_NAME [IMAGE_DESC]`를 사용하며, Append 시 메타데이터는 새 Index에만 적용됩니다. 캡처 후 실제 Index 이름/설명을 조회해 로그와 작업 기록에 남깁니다. 입력은 길이/제어 문자 검사와 안전한 인자 인용을 거칩니다. 실제 WIM 캡처는 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.19.2)</h3>
+<p><strong>v1.19.2:</strong> 표준/권장 UEFI/GPT 및 BIOS/MBR 네 프리셋으로 Microsoft 최소값과 도구 권장값을 분리합니다. 선택 디스크의 번호·모델·용량·현재 구조·드라이브 문자/볼륨 레이블 및 새 구조를 표시하고, 디스크 번호 2와 번호 공백도 보존합니다. 파티션 조회 오류는 차단 사유와 함께 표시합니다. 최종 OK/Cancel 확인 창에서 정확한 디스크 대상과 데이터 삭제 경고를 확인합니다. 실 DiskPart 작업은 수행하지 않았습니다.</p>
+<p><strong>v1.19.1:</strong> 파티션 초기화 탭을 6개 번호 단계로 재배치해 삭제 경고/디스크 선택, 해당 시 외장 디스크 허용, 프리셋/크기, 읽기 전용 미리보기, 확인 문구/실행, 결과/로그/Apply 복귀 순으로 진행합니다. 작은 창에서 확인 입력과 실행을 세로로 배치하며, 시스템 파티션 크기 입력을 표시하고 상태 및 차단 사유를 줄바꿈합니다. 실제 DiskPart 작업은 하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.19.0)</h3>
+<p><strong>v1.19.0:</strong> WinPE 전용 집중 모드와 시작 진단을 추가합니다. .NET/WinPE-NetFx 실행 여부, 관리자 권한, 아키텍처, DISM, PowerShell/WMI/Storage 도구, wimlib 파일과 앱·임시 저장소 쓰기 가능 여부를 보고합니다. 캡처 및 Apply 전 원본·대상·여유 공간·출력 잠금·마운트 충돌을 점검하고, 정확한 용량 추정이 불가능함을 안내합니다. x86/x64는 wimlib를 기본 선택하고 ARM64는 DISM만 지원하며 선택 엔진이 없을 때 자동 대체하지 않습니다. 복구 로그에는 실행 환경·명령·출력·종료 코드·경과 시간·결과를 기록하고 가능한 경우 출력/원본 위치에도 저장합니다. 실제 WinPE 부팅, WIM, 디스크, USB 및 네트워크 작업은 수행하지 않았으며 실제 대상 PE 검증은 필요합니다.</p>
+<h3>업데이트 내역 (v1.18.13)</h3>
+<p><strong>v1.18.13:</strong> 주요 탭에 탭별 은은한 파스텔 배경을 적용하고, 선택 탭을 더 선명한 배경·테두리·하단 표시 및 포커스 윤곽선으로 구분합니다. 라이트/다크 테마 모두 글자 대비를 유지하고 Windows 고대비 모드에서는 시스템 색을 사용합니다. 탭 제목과 한 줄 스크롤 동작을 유지하며 색상만으로 의미를 표현하지 않습니다. 비트맵 렌더링 fixture에서 실제 그리기와 선택 상태별 대비를 검사했습니다. 실제 디스크 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.18.10)</h3>
+<p><strong>v1.18.10:</strong> 파티션 초기화의 미리보기와 최종 확인에서 DiskPart <code>clean</code>이 모든 데이터를 영구 삭제한다고 오해하게 하던 문구를 수정했습니다. 기존 파티션 정보와 접근 경로는 제거되지만 데이터 영역 전체를 덮어쓰는 보안 삭제는 아니며, 일부 내용은 복구 가능할 수 있음을 한/영으로 표시합니다. 초기화 성공 또는 실패 뒤에는 디스크 목록을 재조회해 오래된 파티션 상태가 남지 않도록 하고, 차단된 목록 항목은 실제 경고색과 대비가 맞게 표시합니다. 디스크 목록 설명·상태·고정 라벨은 앱 언어 선택에 맞춰 Korean/English로 전환됩니다. 나머지 공간을 Windows 파티션으로 사용하며, 실제 설치할 이미지의 저장 공간 요구사항은 사용자가 확인하도록 안내합니다. 테스트는 합성 fixture만 사용했으며 실 DiskPart/디스크 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.18.9)</h3>
+<p><strong>v1.18.9:</strong> 메인 탭의 파티션 초기화 도우미를 콤팩트한 UEFI/GPT·BIOS/MBR 프리셋 중심으로 정리하고 디스크 번호·모델·용량·버스·파티션 레이아웃·Online/Healthy 상태를 보여줍니다. 차단된 디스크와 이유도 목록에서 확인할 수 있으며, 조회 실패와 디스크 없음 상태를 구분합니다. Windows 시스템 파티션 조회 실패 시 모든 디스크를 Windows 디스크로 처리하던 탐지 오류를 수정했습니다. USB/SD/IEEE 1394 디스크는 기본 차단이며, 별도 허용·<code>ERASE EXTERNAL DISK &lt;번호&gt;</code> 입력·강화 경고·최종 확인 후에만 선택할 수 있습니다. 버스 종류를 알 수 없거나 Online/Healthy 상태가 확인되지 않는 디스크는 계속 차단합니다. GPT/MBR의 기존 공식 최소값과 안전 확인을 유지하며 합성 fixture만 사용했습니다. 실제 DiskPart나 디스크 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.18.7)</h3>
+<p><strong>v1.18.7:</strong> WIM Apply에서 Windows 데이터 대상 파티션의 선택적 포맷을 지원합니다. 기본 해제 상태에서 사용자가 NTFS를 명시적으로 선택하고 최종 확인에서 정확한 디스크·파티션·볼륨 및 전체 데이터 영구 삭제 경고를 확인합니다. 포맷 직전 대상을 다시 검증하고 선택한 Windows 파티션만 포맷하며, 별도 부팅 파티션은 건드리지 않습니다. EFI System, MBR Active, 현재 Windows 볼륨, 현재 시스템/부팅 디스크, 알 수 없는 파티션/파일시스템 및 하위 폴더 대상은 차단합니다. 포맷 실패 시 Apply를 중단하고 포맷 후 Apply 실패·취소 시 데이터 손실 상태를 알립니다. 실 디스크 포맷이나 WIM 적용은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.18.6)</h3>
+<p><strong>v1.18.6:</strong> WIM 다이어트 실행 전 원본 파일 크기, 이미지 Index 수/이름, 최대 압축 모드를 확인하는 읽기 전용 미리보기를 추가했습니다. 미리보기는 실제 내보내기/재압축을 실행하지 않으며, 이미지 내용·기존 압축·공유 리소스에 따라 달라지는 출력 크기와 절감률을 임의로 예측하지 않고 정확한 크기는 작업 후 확인하도록 안내합니다.</p>
+<h3>업데이트 내역 (v1.18.5)</h3>
+<p><strong>v1.18.5:</strong> autounattend.xml 고급 편집기의 제품 키 설명에 충분한 폭과 높이를 제공하고 비밀값 안내와 드라이버 경로 입력행의 겹침을 제거했습니다. 앞선 부팅 대상(별도) 안내문 줄바꿈 수정도 유지합니다.</p>
+<h3>업데이트 내역 (v1.18.4)</h3>
+<p><strong>v1.18.4:</strong> WIM Apply의 부팅 대상(별도) 드롭다운과 바로 아래 범례·요약·부팅 안내 문구가 겹치거나 잘리지 않도록 높이를 재조정했습니다. 줄바꿈 가능한 문구 높이를 측정해 아래 Index/옵션 컨트롤과 스크롤 범위를 함께 이동하며 파티션 안전 검사와 확인 절차는 유지합니다.</p>
+<h3>업데이트 내역 (v1.18.3)</h3>
+<p><strong>v1.18.3:</strong> WIM 다이어트의 <code>/SourceIndex:all</code>로 발생하던 DISM 오류 87을 수정했습니다. 원본 Index를 조회해 숫자 인덱스별로 같은 임시 WIM에 순차 내보내며, 최대 압축은 새 출력 생성 시에만 지정합니다. 전체 성공 후에만 기존 출력을 교체하고 실패·취소 시 임시 파일을 정리합니다.</p>
+<h3>업데이트 내역 (v1.18.2)</h3>
+<p><strong>v1.18.2:</strong> 기본 창 크기 조정/최대화, 좁은 창의 두 줄 헤더, 탭 줄바꿈·스크롤, 공통 대화상자의 작업 영역 기반 반응형 레이아웃을 추가해 긴 문구와 버튼이 가려지지 않도록 개선했습니다.</p>
+<h3>업데이트 내역 (v1.18.1)</h3>
+<p>WIM Apply의 Windows/부팅 파티션 목록에 역할별 색상과 Korean/English 범례를 추가했습니다. UEFI ESP는 파란색, BIOS/MBR Active는 주황색, 일반/비호환 파티션은 회색으로 표시하고 선택 항목은 배경·테두리로 강조합니다. 조회 실패·빈 목록 경고는 밝은/어두운 테마에서 대비되는 색상으로 안내합니다. 기존 파티션 안전 검사와 확인 절차는 변경하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.18.0)</h3>
+<p>WIM 적용 시 Windows 대상과 부팅 파일 대상을 별도의 로컬 파티션 목록에서 선택합니다. 드라이브 문자·볼륨 레이블·디스크/파티션 번호·파일시스템·용량·UEFI ESP/MBR Active 역할을 표시하며, 조회 실패·stale 선택·경로 불일치·네트워크/비로컬 경로는 적용을 차단합니다. 가능한 경우 기본 대상은 현재 Windows 볼륨과 시스템 디스크를 피한 NTFS 파티션 루트입니다. 하위 경로·시스템 디스크·현재 Windows 볼륨은 실제 경로와 위험을 표시해 확인을 받습니다. 실제 WIM 적용이나 디스크/부팅 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.17.2)</h3>
+<p>USB 설치 보조에 이동식 대상 볼륨 사전 점검을 추가했습니다. 시스템/내부/네트워크 볼륨, 미지원 파일시스템 및 공간 부족을 쓰기 전에 차단하고 ISO 필수 파일·BIOS/UEFI 부트 로더·FAT32 제한을 확인합니다. 복사 파일 수, 전후 대상 파일 수, 필수 파일 및 파일별 SHA-256을 확인하며, 같은 경로의 기존 파일만 확인 후 덮어쓰고 나머지 USB 파일은 보존합니다. NTFS는 일부 UEFI 펌웨어에서 직접 부팅되지 않을 수 있어 별도 확인이 필요합니다. 실제 USB, 포맷 또는 파티션 작업은 수행하지 않았습니다.</p>
+<h3>업데이트 내역 (v1.17.1)</h3>
+<p>마법사의 디스크 템플릿 단계에 상시 설명 패널을 추가했습니다. 없음(권장), 디스크 번호의 사용 조건, 기존 파티션 삭제 시 데이터가 지워질 수 있다는 내용과 XML 생성만으로 즉시 삭제되지 않는다는 점을 Korean/English로 안내합니다. 템플릿 기본값과 삭제 옵션 기본 해제는 유지됩니다.</p>
+<h3>업데이트 내역 (v1.17.0)</h3>
+<p>autounattend.xml 생성기는 설치 유형 → 기본 설정 → 디스크 템플릿 → Windows 11 하드웨어 우회 → 요약/검증/저장의 5단계 마법사로 시작합니다. 이전/다음/취소와 단계 표시를 제공하며 기존 XML 편집기는 고급 모드로 계속 사용할 수 있습니다. 파티션 템플릿과 LabConfig 우회는 기본 해제이고, 디스크 삭제 또는 우회 선택 시 별도 위험 확인을 유지합니다. 암호는 기본 입력되지 않으며 XML 평문 비밀값과 DPAPI 프로필 보호 규칙도 유지됩니다.</p>
+<h3>업데이트 내역 (v1.16.5)</h3>
+<p>병합·변환·추출·최적화는 최종 출력과 같은 폴더의 임시 이미지에서 처리한 뒤 성공했을 때만 교체합니다. 기존 SWM/배치 출력은 미리 삭제하지 않고 충돌 시 고유한 새 이름을 사용합니다. 체크섬은 대상 분할 세트만 계산하고 USB 복사 전에 덮어쓰기 대상 파일을 표시합니다.</p>
+<h3>업데이트 내역 (v1.16.4)</h3>
+<p>Windows 11 LabConfig 선택 옵션은 기본 해제이며, TPM/RAM/Secure Boot 키와 windowsPE 적용 단계를 미리 보여줍니다. 기존 XML의 우회 설정과 충돌하면 덮어쓰기 전에 확인합니다. CPU/저장소 키는 효능이 검증되지 않아 생성하지 않고 가져온 XML에서 발견되면 경고합니다. LabConfig는 Microsoft 비지원이며 지원 요건을 대체하지 않습니다.</p>
+<h3>업데이트 내역 (v1.16.3)</h3>
+<p>autounattend.xml 생성기 창의 크기와 최소 크기를 디스플레이 작업 영역에 맞춰 조정하고, 좁은 화면에서 옵션을 스크롤할 수 있도록 했습니다. XML 편집기·상태·액션을 별도 행으로 유지하며, 하단 버튼은 줄바꿈에 필요한 높이를 확보합니다. 기존 프로필, 파티션/LabConfig 재확인, UTF-8 처리는 유지됩니다.</p>
+<h3>업데이트 내역 (v1.16.2)</h3>
+<p>WIM 적용 창을 현재 화면 작업 영역에 맞춰 크기 조정하고, 시스템 파티션 설정을 적용 대상 폴더 바로 아래로 이동했습니다. DISM Index 조회 실패 시 종료 코드와 stdout/stderr를 표시하고 재조회할 수 있습니다. 실패·빈 목록·원본 경로 변경 시 적용을 차단하며, 선택 이미지의 에디션/이름·설명·Windows 버전·아키텍처를 표시합니다.</p>
+<h3>업데이트 내역 (v1.16.1)</h3>
+<p>autounattend.xml 생성기 화면에서 옵션 겹침과 내용 잘림을 수정했습니다. 기본/최소 창 크기를 늘리고 옵션 패널, XML 편집기, 상태 안내 및 하단 버튼 영역을 각각 분리했습니다. 버튼은 좁은 폭에서 자동 줄바꿈되며 XML 편집기는 UTF-8 입출력을 유지하고 자동 줄바꿈과 세로 스크롤을 사용합니다. LabConfig 및 파티션 삭제 확인은 유지됩니다.</p>
+<h3>업데이트 내역 (v1.16.0)</h3>
+<p>autounattend.xml 생성기와 위험 설정 확인을 보강했습니다.</p>
+<ul>
+  <li>XML 구조/알려진 Setup pass와 LabConfig 위치를 검사하고 구문 오류 행·열을 표시합니다. 내장 구조 검사는 Windows SIM(ADK)의 대상 이미지별 전체 스키마 검증을 대체하지 않습니다.</li>
+  <li>선택형 UEFI/GPT·BIOS/MBR 템플릿과 Disk ID 설정을 추가했습니다. <code>WillWipeDisk=true</code>는 기존 파티션을 삭제할 수 있어 생성·저장·백업 복원 시 별도 확인합니다. 앱은 Windows Setup이나 디스크 변경을 실행하지 않습니다.</li>
+  <li>Enterprise/Personal/Test 기본 프로필과 사용자 프로필, 오프라인 계정·선택형 1회 자동 로그인, 드라이버 경로, Dynamic Update 옵션, Windows/아키텍처/언어 안내를 제공합니다. 프로필 암호/제품 키는 현재 사용자 DPAPI로 보호하지만 Setup XML에서는 평문일 수 있습니다.</li>
+  <li>이전/이후 XML과 텍스트 Diff, 실행 pass 안내, 기존 파일 백업 및 확인 절차를 거친 복원을 지원합니다. LabConfig는 별도 선택·기본 해제이며 미지원 경고와 재확인을 유지합니다.</li>
+</ul>
+<h3>업데이트 내역 (v1.15.0)</h3>
+<p>작업 큐와 안전 재개, 캡처 프로필, 배포용 읽기 전용 검사, 마운트 이미지 서비스 인벤토리 및 개인정보 보호 작업 기록을 추가했습니다.</p>
+<ul>
+  <li>캡처·분할·변환/추출·마운트·적용 작업 입력과 상태를 로컬 기록에 저장합니다. 재시작 후 실행 중이던 작업은 중단 상태로 표시하며 자동 실행하지 않습니다. 재개는 입력만 복원하고 Index 재조회 및 사전 점검 후 사용자가 직접 시작합니다.</li>
+  <li>엔진·압축·스레드·검증·무결성·제외 설정·부트 옵션·목적을 캡처 프로필로 저장/불러오기/복제/삭제할 수 있습니다. 배포 안전 프로필은 검증 및 무결성을 켜며 기본 제공 프로필은 수정/삭제할 수 없습니다.</li>
+  <li>배포용 캡처 전에 제한된 읽기 전용 위험 요약을 표시합니다. 계정/로그인, 사용자 데이터 폴더, 제한된 제품 키 표식 및 예약 작업 경로를 검사하지만 원문이나 실제 경로는 저장하지 않고 배포 적합성을 보증하지 않습니다. Sysprep은 자동 실행하지 않습니다.</li>
+  <li>드라이버/패키지 입력을 검사하고 DISM 인벤토리를 주입 전후 작업창에 표시합니다. 경로/사용자명을 제거한 식별 목록은 현재 사용자용 DPAPI로 보호해 작업 기록에 보관하며 <code>/Commit</code>은 별도로 확인해야 합니다.</li>
+  <li>입력 경로와 제외 내용은 현재 사용자용 DPAPI로 보호하고, 검색 가능한 기록에는 경로 해시 식별자와 가능한 단일 파일 출력 SHA-256을 표시합니다.</li>
+</ul>
+<h3>업데이트 내역 (v1.14.0)</h3>
+<p>이번 <strong>v1.14.0</strong> 업데이트는 마운트 진단, 가상 디스크 안전 테스트 및 작업 전 점검을 강화했습니다.</p>
+<ul>
+  <li><strong>마운트 상태 관리자</strong>: 마운트 탭에서 DISM의 <code>/Get-MountedWimInfo</code>를 읽기 전용으로 조회해 마운트 폴더·이미지 파일·Index·읽기/쓰기 모드·상태를 표로 확인하고 원본 출력도 볼 수 있습니다. 자동 commit/discard, 재시도 또는 <code>/Cleanup-Wim</code>은 실행하지 않습니다.</li>
+  <li><strong>안전한 VHDX 테스트</strong>: 새 동적 VHDX만 만들고 파일이 비어 있는 가상 디스크인지 확인한 뒤 GPT/NTFS 구성과 테스트 파일 쓰기를 수행하고 분리합니다. 로컬 고정 NTFS 볼륨, 관리자 권한, Hyper-V VHD PowerShell cmdlet이 없으면 시작하지 않습니다. 기존 파일을 덮어쓰거나 물리 디스크를 초기화하지 않으며 실패한 경우에도 새로 만든 VHDX 파일은 자동 삭제하지 않습니다.</li>
+  <li><strong>작업 전 사전 점검</strong>: 이미지 작업에서 대상 파일시스템과 사용 가능 공간, Index 및 펌웨어/파티션 선택을 표시하고 경로 충돌을 차단합니다. 현재 실행 중인 Windows와 겹치는 적용 대상은 거부하고 기존 파일이 있는 적용 폴더는 확인을 받습니다.</li>
+  <li><strong>설치 파일 SHA-256</strong>: Release 자동화가 설치 프로그램 해시를 계산·재확인해 Release 설명에 기록합니다. Release 자산은 설치 파일 하나뿐이며 체크섬 별도 파일은 올리지 않습니다. 다운로드 후 <code>Get-FileHash .\AhBi_WimToolkit-Setup-v1.20.0.exe -Algorithm SHA256</code> 결과를 Release 설명과 비교할 수 있습니다.</li>
+</ul>
+<h3>업데이트 내역 (v1.13.0)</h3>
+<p>이번 <strong>v1.13.0</strong> 업데이트는 WIM 마운트 해제 오류의 추가 진단과 사용자 작업 보존 안내를 개선했습니다.</p>
+<ul>
+  <li><strong>언마운트 실패 시 상세 진단</strong>: <code>ExitCode -1052638953</code>은 HRESULT <code>0xC1420117</code>로 표시됩니다. DISM 설명은 보통 마운트 폴더의 파일을 다른 앱이 열고 있어 완전히 언마운트하지 못한 상태라고 안내합니다. 앱은 읽기 전용 <code>/Get-MountedWimInfo</code>를 한 번 조회해 현재 마운트 상태를 확인하고, 어떤 프로세스인지와 실패 후 상태는 실제 로그와 목록으로 확인하도록 합니다.</li>
+  <li><strong>실패 후 데이터 보호</strong>: <code>/Discard</code> 또는 <code>/Commit</code>을 자동 반복하지 않고 <code>/Cleanup-Wim</code>도 실행하지 않습니다. 변경이 저장 또는 폐기되었다고 가정하지 않으며, commit/discard 차이와 상태 점검을 안내합니다. Controlled folder access는 보안 기록에서 확인할 하나의 가능성일 뿐이며 앱이 보안 설정을 변경하지 않습니다.</li>
+</ul>
+<p>이번 <strong>v1.12.0</strong> 업데이트는 WIM/ESD Index 선택과 명령 실행 검증을 모든 단일 이미지 작업에 확장했습니다.</p>
+<ul>
+  <li><strong>조회된 Index만 적용</strong>: 적용, 변환/에디션 추출 및 WIM 마운트에서 사용자가 실제 원본 이미지의 Index/이름을 선택해야 합니다. 원본 변경, 조회 실패·빈 결과 또는 선택 누락 시 실행을 막습니다. 변환 탭의 전체 이미지 <code>all</code> 모드는 명시적으로 보존했습니다.</li>
+  <li><strong>WinPE 적용 키트 확인</strong>: Index 목록을 출력하고 사용자가 번호를 입력해야 하며, DISM이 원본에 해당 Index가 있는지 확인한 후 적용합니다. 기본 Index는 없습니다.</li>
+</ul>
+<p>이번 <strong>v1.11.0</strong> 업데이트는 캡처 결과 확인과 선택형 Windows 11 설치 설정을 개선했습니다.</p>
+<ul>
+  <li><strong>캡처 Index 결과 표시</strong>: 새 WIM은 완료창에 <code>Index 1</code>과 이미지 이름을 표시합니다. 기존 WIM에 추가하면 DISM에서 실제 목록을 조회해 마지막 Index/이름을 강조합니다.</li>
+  <li><strong>Windows 11 하드웨어 검사 옵션은 기본 해제</strong>: TPM 2.0, Secure Boot, RAM 검사를 각각 선택할 수 있으며 선택한 옵션만 Windows 설치용 응답 파일에 기록됩니다. LabConfig는 Microsoft 비공식·미지원 방식이며, 호환성 문제 및 업데이트(보안 업데이트 포함)가 보장되지 않을 수 있습니다. 지원되는 PC/펌웨어 설정을 먼저 확인하세요. CPU/저장공간 우회는 제공하지 않습니다.</li>
+  <li><strong>설치 단계 구분</strong>: LabConfig 명령은 Windows Setup의 <code>windowsPE</code> 단계용입니다. WIM 적용 후 <code>Windows\Panther</code>에 복사해도 실행되지 않으며, 저장 및 설치 USB 루트 복사 시 경고와 확인을 표시합니다.</li>
+</ul>
+<p>이번 <strong>v1.10.0</strong> 업데이트에는 Windows 이미지 설치 및 앱 배포 관련 개선이 포함되었습니다.</p>
+<ul>
+  <li><strong>기존 WIM 보존 캡처</strong>: 새 캡처는 임시 WIM과 선택적 검증이 성공한 뒤에만 최종 파일로 교체합니다. 취소·실패 시 기존 WIM을 보존하고, 원본 폴더 안의 출력 경로는 차단합니다.</li>
+  <li><strong>검증된 이미지 Index 선택</strong>: WIM/ESD의 인덱스와 에디션 이름을 조회한 뒤 선택하도록 하며, 조회 실패나 원본 변경 시 적용을 막습니다.</li>
+  <li><strong>Windows 설치 프로그램 및 업데이트 알림</strong>: 새 버전 알림에서 GitHub Release 페이지를 열 수 있고, 사용자가 설치 파일을 확인해 직접 실행합니다. 무인 설치와 기존 등록 설치 교체를 지원하며 사용자 설정/로그를 삭제하지 않습니다.</li>
+  <li><strong>최소 네트워크 권한</strong>: 버전 확인은 GitHub API 아웃바운드 HTTPS 요청만 사용합니다. 앱은 인바운드 포트를 열지 않고 방화벽 예외를 추가하지 않습니다.</li>
+  <li>부트 파티션 안전 매칭, wimlib 캡처 엔진/스레드 제어, 배포용·백업용 캡처 안내 등 Windows 기능 개선도 포함합니다.</li>
+</ul>
+
+<!-- [앱 그림] -->
+<h3>앱 화면 미리보기</h3>
+<p><em>※ 이 위치에 프로그램 실행 화면 스크린샷 이미지를 삽입하세요.</em></p>
+
+<!-- [다운로드] -->
+<h3>다운로드</h3>
+<ul>
+  <li><strong>GitHub Release</strong>: <a href="https://github.com/ahbiyout-all/AhBi_WimToolkit/releases" target="_blank" rel="noopener noreferrer">https://github.com/ahbiyout-all/AhBi_WimToolkit/releases</a></li>
+  <li><strong>설치 파일명</strong>: <code>AhBi_WimToolkit-Setup-v1.20.0.exe</code> (Release에는 설치 프로그램만 자산으로 첨부)</li>
+  <li><strong>직접 빌드</strong>: <code>build-v5-auto.bat</code>가 <code>dist\AhBi_WimToolkit-v1.20.0.exe</code>를 생성합니다.</li>
+  <li><strong>WinPE 포터블</strong>: <code>dist\AhBi_WimToolkit-Portable-v1.20.0</code> 및 같은 이름의 ZIP (installer-only Release 정책 유지)</li>
+</ul>
+
+<!-- [버전정보] -->
+<h3>버전 정보</h3>
+<ul>
+  <li><strong>현재 버전</strong>: v1.20.0 (<code>1.20.0.0</code>)</li>
+  <li><strong>패키지명</strong>: AhBi_WimToolkit</li>
+  <li><strong>빌드 환경</strong>: .NET Framework 4.0+ (<code>csc.exe</code>, AnyCPU), Inno Setup 6 (설치 프로그램)</li>
+</ul>
+
+<!-- [시스템 요구 사항] -->
+<h3>시스템 요구 사항</h3>
+<ul>
+  <li><strong>운영체제</strong>: Windows 10 / Windows 11 및 <code>DISM</code> 지원 환경</li>
+  <li><strong>실행 권한</strong>: 관리자 권한 필요 (프로그램 실행 시 UAC 자동 요청)</li>
+  <li><strong>의존성</strong>: Windows 기본 <code>dism.exe</code>; wimlib 런타임은 설치 프로그램에 포함</li>
+  <li><strong>모바일</strong>: WinForms/DISM 기반 Windows 앱이므로 APK/iOS 패키지는 제공하지 않습니다.</li>
+</ul>
+
+<!-- [제작자 및 공식 채널 안내] -->
+<h3>제작자 및 공식 채널 안내</h3>
+<ul>
+  <li><strong>개발자 / 저작권</strong>: AhBiYout</li>
+  <li><strong>개발자 GitHub 프로필</strong>: <a href="https://github.com/AhBiYout-all" target="_blank" rel="noopener noreferrer">https://github.com/AhBiYout-all</a></li>
+  <li><strong>GitHub 저장소</strong>: <a href="https://github.com/ahbiyout-all/AhBi_WimToolkit" target="_blank" rel="noopener noreferrer">https://github.com/ahbiyout-all/AhBi_WimToolkit</a></li>
+  <li><strong>버그 제보</strong>: <a href="https://github.com/ahbiyout-all/AhBi_WimToolkit/issues" target="_blank" rel="noopener noreferrer">https://github.com/ahbiyout-all/AhBi_WimToolkit/issues</a></li>
+  <li><strong>공식 블로그</strong>: <a href="https://ahbiyoutvibe.blogspot.com/" target="_blank" rel="noopener noreferrer">https://ahbiyoutvibe.blogspot.com/</a></li>
+  <li><strong>소속 회사</strong>: (주)청운정보시스템 / CISNet (<a href="https://www.cisnet.co.kr/" target="_blank" rel="noopener noreferrer">https://www.cisnet.co.kr/</a>)</li>
+  <li><strong>앱 라이선스</strong>: 현재 별도 애플리케이션 <code>LICENSE</code> 파일은 확인되지 않았습니다. 번들된 wimlib 라이선스는 앱과 별개입니다.</li>
+</ul>
+
+<!-- [전체 업데이트] -->
+<h3>전체 업데이트 (기능 개선 이력)</h3>
+<ul>
+  <li><strong>v1.19.8</strong>: 파티션 역할명을 실제 번호 순으로 표시하고 보이는 DiskPart 미리보기를 제거. 실행 전 스크립트 생성·검증, 최종 확인·재검증 및 WIM Apply 복귀 유지</li>
+  <li><strong>v1.19.7</strong>: 파티션 초기화 안내 간소화, 안전 경고·공식/권장 크기·복구 파티션 미생성 정보 유지, 고대비 색상 처리</li>
+  <li><strong>v1.19.6</strong>: 두 줄 owner-draw 디스크 행, 간결한 실제 파티션 번호 요약, 긴 분류 근거를 선택 상세로 이동</li>
+  <li><strong>v1.19.5</strong>: Windows OS 원본 볼륨 명시적 선택, 현재 OS 캡처 확인, 실제 파티션 번호 및 상시 외장 디스크 단계 표시</li>
+  <li><strong>v1.19.3</strong>: 폴더 캡처 Index 이름/설명 입력, DISM/wimlib 인자 parity, 실제 결과 조회·작업 기록, 프로필/대기열 저장</li>
+  <li><strong>v1.19.4</strong>: wimlib 폴더 캡처 CPU 기반 자동 압축 스레드, 수동 재정의, 감지 실패 안내, 설정·프로필·대기열 설정 보존</li>
+  <li><strong>v1.19.2</strong>: 표준·권장 GPT/MBR 네 프리셋, 번호 2 포함 인벤토리 보존, 볼륨 정보 표시, 입력 문구 대신 최종 OK/Cancel 확인</li>
+  <li><strong>v1.19.1</strong>: 파티션 초기화 작업을 6개 사용자 단계로 재배치, 조건부 외장 디스크 허용 옵션, 시스템 파티션 크기 입력 노출, 좁은 화면 확인/실행 리플로우, WIM Apply 복귀 동작을 결과 로그 다음에 배치</li>
+  <li><strong>v1.19.0</strong>: WinPE 진단/집중 UI, x86/x64 wimlib 기본·ARM64 DISM 전용, capture/apply 사전 점검 및 불확실성 안내, 지속 저장장치 복구 로그</li>
+  <li><strong>v1.18.13</strong>: 탭별 파스텔 배경과 선택 상태 강조, 라이트/다크 대비 및 키보드 포커스, 고대비 시스템 색 지원, 렌더링 fixture 추가</li>
+  <li><strong>v1.18.12</strong>: 모달 WIM Apply 창을 닫은 뒤 파티션 초기화 탭으로 이동, 완료·취소·실패 후 돌아가기, 새 인벤토리 조회와 Windows/부팅 대상 재선택, 변경되지 않은 원본과 새 Index 조회가 일치할 때만 source/Index 복원</li>
+  <li><strong>v1.18.11</strong>: Online/OK 다중 상태의 디스크 준비 판정 수정(Offline·오류·미확인 상태는 계속 차단), 외장 USB opt-in 및 강화 확인 유지, 짧은 드롭다운 라벨과 줄바꿈 상세/차단 사유, 작은 화면의 프리셋·미리보기·확인·로그 스크롤 레이아웃</li>
+  <li><strong>v1.18.10</strong>: DiskPart <code>clean</code>이 전체 데이터의 보안 삭제가 아님을 UI 경고에 명시, 완료/실패 후 인벤토리 재조회, 선택 항목 대비, Korean/English 항목 표시 및 Windows 이미지 공간 요구사항 안내 개선</li>
+  <li><strong>v1.18.9</strong>: 콤팩트한 파티션 초기화 프리셋, 차단 상태/사유 및 디스크 Online/Healthy 표시, OS 디스크 탐지 실패 처리, 선택적 외장 디스크 대상 허용과 강화된 확인</li>
+  <li><strong>v1.18.8</strong>: 메인 탭 GPT/UEFI·MBR/BIOS 초기화 도우미, 디스크 기본 미선택, 역할/크기 사전 미리보기, 안전 디스크 차단, stale 전체 목록 재검증, 정확한 확인 문구와 최종 데이터 삭제 확인, 실행 후 파티션 검증</li>
+  <li><strong>v1.18.7</strong>: WIM Apply 선택 Windows 데이터 파티션의 명시적 NTFS 포맷, 정확한 대상 재검증·데이터 삭제 재확인, 부팅/시스템 대상 및 불명확한 파티션 차단, 실패 시 Apply 중단과 데이터 손실 안내</li>
+  <li><strong>v1.18.6</strong>: WIM 다이어트 실행 전 파일 크기·Index·최대 압축 모드 미리보기 및 크기 예측 불확실성 안내</li>
+  <li><strong>v1.18.5</strong>: 고급 autounattend.xml 편집기의 제품 키 설명 및 드라이버 경로 입력행 겹침 수정</li>
+  <li><strong>v1.18.4</strong>: WIM Apply 부팅 대상 드롭다운 아래 범례·요약·안내 문구의 줄바꿈/높이 재배치 및 하단 스크롤 범위 수정</li>
+  <li><strong>v1.18.3</strong>: WIM 다이어트 전체 Index를 숫자 인덱스별로 순차 내보내도록 수정하고, 실패/취소 시 임시 출력 정리 및 기존 파일 보호 유지</li>
+  <li><strong>v1.18.2</strong>: 기본 창·탭·공통 대화상자의 반응형 크기 조정, 레이블 줄바꿈 및 스크롤</li>
+  <li><strong>v1.18.1</strong>: WIM 적용 파티션 역할 색상·선택 강조·한/영 범례 및 테마별 오류/빈 목록 경고</li>
+  <li><strong>v1.18.0</strong>: Windows 적용/부팅 대상 파티션 별도 목록 선택, 파티션 식별 정보 표시, stale·비로컬·경로 불일치 차단, 사용자 지정 위험 경로 확인 및 안전한 NTFS 기본 대상</li>
+  <li><strong>v1.17.2</strong>: USB 대상 볼륨·공간 사전 점검, 필수 설치 파일 및 파일별 SHA-256 검증, 복사 전후 파일 수와 덮어쓰기 대상 확인</li>
+  <li><strong>v1.17.1</strong>: 마법사 디스크 템플릿 단계의 상시 Korean/English 설명 패널 및 스크롤 가독성 개선</li>
+  <li><strong>v1.17.0</strong>: 5단계 autounattend.xml 설치 마법사, 고급 XML 편집 분리, 단계별 파티션/LabConfig 기본 안전 설정</li>
+  <li><strong>v1.16.5</strong>: 이미지 출력 임시 생성/성공 교체, 기존 SWM/배치 출력 보존, 정확한 분할 세트 체크섬, USB 덮어쓰기 대상 사전 확인</li>
+  <li><strong>v1.16.4</strong>: LabConfig 선택 옵션 기본 해제, windowsPE 키 미리보기, 기존 XML 충돌 확인, 미검증 CPU/저장소 키 경고</li>
+  <li><strong>v1.16.3</strong>: 화면 크기에 맞춘 응답 파일 생성기, 작은 화면용 옵션 스크롤, 하단 액션 자동 줄바꿈/높이 조정</li>
+  <li><strong>v1.16.2</strong>: 화면 크기에 맞춘 WIM 적용 창, 적용 대상 아래 시스템 파티션 설정, DISM Index 오류 진단 및 재조회, 선택 이미지의 에디션/설명/버전/아키텍처 표시</li>
+  <li><strong>v1.16.1</strong>: 생성기 창 크기와 옵션 레이아웃 개선, XML 편집기/상태 표시 분리, 하단 버튼 줄바꿈, UTF-8·위험 확인 유지</li>
+  <li><strong>v1.16.0</strong>: 응답 파일 XML/pass 검증, 파티션 삭제 재확인, 사용자 프로필과 DPAPI 비밀값 보호, 미리보기/Diff, 호환성 안내, 백업 및 위험 설정 확인을 거친 복원</li>
+  <li><strong>v1.15.0</strong>: 안전 재개형 로컬 작업 큐, DPAPI 보호와 검색 가능한 작업 내역, 캡처 프로필, 배포 전 읽기 전용 위험 검사, 드라이버/패키지 인벤토리</li>
+  <li><strong>v1.14.0</strong>: 읽기 전용 DISM 마운트 상태 관리자, 새 파일만 만드는 VHDX 격리 테스트, 경로/공간/파일시스템/Index/펌웨어 사전 점검, Release 설명에 설치 프로그램 SHA-256</li>
+  <li><strong>v1.13.0</strong>: <code>/Commit</code>·<code>/Discard</code> 오류의 HRESULT·DISM 로그·읽기 전용 마운트 상태 진단, 관리자/ScratchDir/마운트 폴더 상태 표기, 자동 재시도 및 강제 정리 금지</li>
+  <li><strong>v1.12.0</strong>: 적용·변환/추출·마운트 전 원본의 Index/이름을 조회해 명시적으로 선택, 입력 변경/조회 실패/빈 목록 시 실행 차단, WinPE 적용 키트 Index 검증, 명시적 <code>all</code> 모드 유지</li>
+  <li><strong>v1.11.0</strong>: 캡처 결과 Index/이름 표시, 추가 캡처 시 최신 Index 강조, 기본 해제된 Windows 11 LabConfig 선택 항목 및 미지원 경고, 응답 파일 설치 단계 검증</li>
+  <li><strong>v1.10.0</strong>: Windows 설치 프로그램, GitHub Releases 버전 알림, 패치 노트와 동기화된 버전 빌드, 실패 시 기존 WIM 보존, 캡처 경로 충돌 차단, 유효 이미지 Index 선택, Windows 전용 배포 파이프라인 추가</li>
+  <li><strong>v1.9.0</strong>: <code>bcdboot</code> 부팅 구성 자동 실행, 숨겨진 EFI(ESP) 자동 감지, UEFI/GPT·BIOS/MBR 디스크 파티션 초기화 도우미, <code>WinPE_Apply.bat</code> 부트 방식 선택 추가</li>
+  <li><strong>v1.8.0</strong>: <code>autounattend.xml</code> 앱 폴더 기본 생성·저장 및 <code>WIM 적용 (/Apply-Image)</code> 완료 후 <code>Windows\Panther\unattend.xml</code> 바로 적용 옵션 추가</li>
+  <li><strong>v1.7.1</strong>: <code>WIM 적용 (/Apply-Image)</code> 창 내 <code>autounattend.xml</code> 생성·편집기 바로가기 추가 및 XML 직접 편집기 업그레이드</li>
+  <li><strong>v1.7.0</strong>: 실시간 남은 예상 시간(ETA) 표시, <code>wimscript.ini</code> 사용자 정의 편집기, 원클릭 캡처 프리셋, WIM 정보 <code>.txt</code> 리포트 저장 추가</li>
+  <li><strong>v1.6.3</strong>: 하위 컨트롤 전체 <code>DragAcceptFiles</code> 재귀 등록 및 <code>IMessageFilter</code> 적용으로 관리자 권한 드래그 앤 드롭 금지(🚫) 아이콘 완전 수정</li>
+  <li><strong>v1.6.2</strong>: ISO 읽기 전용 출력 경로 자동 보정, 폴더/마운트 탭 드롭 지원, 지원 확장자 검증 및 작업 중 드롭 차단 추가</li>
+  <li><strong>v1.6.1</strong>: 레거시 데드 코드 정리, <code>ListBox</code> 다크 모드 수정, <code>SafeUiInvoke</code> 스레드 안전성 강화, 일괄 대기열 기존 파일 정리 및 오류 로그/옵션 연동 보강</li>
+  <li><strong>v1.6.0</strong>: 간편 <code>autounattend.xml</code> 생성기, 시스템 트레이 최소화 및 완료 알림(<code>NotifyIcon</code>), 다중 이미지 일괄 처리 대기열, 두 WIM/ESD 이미지 비교기 추가</li>
+  <li><strong>v1.5.0</strong>: 임시 폴더 자동/수동 정리, 완료 후 ISO 자동 해제, 설정 기본값 복원, 다중 해시(<code>SHA-256/SHA-1/MD5</code>) 비교·복사, <code>/Apply-Image /Compact</code> 옵션 추가</li>
+  <li><strong>v1.4.0</strong>: <code>/ScratchDir</code> 설정, 작업 중 절전 방지, 상세 디버그 로그 &amp; 5MB 로그 로테이션, 단일 파일 SHA-256 비교기, 캡처 <code>/Bootable</code> 옵션 추가</li>
+  <li><strong>v1.3.0</strong>: 서브 창 다크 모드·다국어 확장, 원스톱 USB <code>install.esd</code> 자동 변환·분할, 32GB 초과 USB <code>diskpart</code> FAT32 지원, <code>WinPE_Apply.bat</code> <code>bcdboot</code> 프롬프트, WIM <code>Index</code> 삭제(<code>/Delete-Image</code>) 추가</li>
+  <li><strong>v1.2.0</strong>: OS 캡처 고급 옵션(<code>/CheckIntegrity</code>, <code>/Verify</code>, <code>wimscript.ini</code>), 기존 WIM 추가 캡처(<code>/Append-Image</code>), WIM 적용(<code>/Apply-Image</code>), WinPE 배치 키트 생성 추가</li>
+  <li><strong>v1.1.0</strong>: WIM 마운트/언마운트, 오프라인 드라이버(<code>/Add-Driver</code>) 및 업데이트(<code>/Add-Package</code>) 주입, USB FAT32 포맷, ADK <code>oscdimg</code> 부팅 ISO 생성, 작업 이력 뷰어 추가</li>
+  <li><strong>v1.0.0</strong>: 원스톱 부팅 USB 제작, 분할 후 자동 무결성 검증, 이미지 에디션 한 줄 미리보기, 배치(<code>.bat</code>) 스크립트 내보내기, 폴더 ➔ WIM 캡처 탭 추가</li>
+  <li><strong>v0.9.1</strong>: 관리자 권한(UIPI) 드래그 앤 드롭(<code>WM_DROPFILES</code>) 차단 해결 및 ISO 마운트 안정화</li>
+  <li><strong>v0.9.0</strong>: 드라이브 여유 공간 사전 검사, DISM 마운트 정리(<code>/Cleanup-Wim</code>), WIM 다이어트, 보내기(<code>SendTo</code>) 등록/해제, ISO 설치 파일 USB 일괄 복사, 로그 지우기/저장 버튼 추가</li>
+  <li><strong>v0.8.0</strong>: SHA-256 무결성 검증, ISO 자동 마운트 로드, CLI 인자 연동, USB 설치 보조(<code>ei.cfg</code>/<code>autounattend.xml</code>), 설정 저장, 완료 알림음/자동 종료, 한국어/English 다국어 UI 지원</li>
+  <li><strong>v0.7.0</strong>: 비동기 SHA-256 해싱(1MB 버퍼) 및 WIM 정보 조회(Index 선택 연동), 덮어쓰기 사전 확인, USB 로컬 스테이징 복사, DISM 우선순위 높음 옵션, <code>.swm</code> 드롭 탭 자동 전환, 소요 시간·압축률 요약 추가</li>
+  <li><strong>v0.6.0</strong>: 실시간 DISM 출력/오류 로그 및 진행률(<code>%</code>) 연동, 탭 간 동시 실행 방지, <code>.esd</code> 분할 사전 안내, 병합 드래그 앤 드롭 출력명 통일, 전체 다크 모드 및 High DPI 대응, 빌드 스크립트 버전 단일 소스화</li>
+  <li><strong>v0.5.1</strong>: 시맨틱 버저닝(<code>v0.5.1</code>) 체계 반영, 내장 아이콘 폴백 처리 추가, 빌드 스크립트 안정화</li>
+  <li><strong>v0.5.0</strong>: WIM/ESD 분할, SWM→WIM 병합, WIM↔ESD 변환 및 Index 추출, USB 자동 감지, SHA-256 해시 검증, 다크 모드, 드래그 앤 드롭, 작업 중지 기능 통합</li>
+  <li><strong>v0.0.0</strong>: 시맨틱 버저닝 관리 시작 기준점</li>
+</ul>
+
+<!-- [추천 태그] -->
+<h3>추천 태그</h3>
+<p>WIM분할,WIM다이어트,ESD변환,SWM병합,AhBi_WimToolkit,DISM,Windows설치USB,FAT32,USB안전검사,SHA256,VHDX,Windows배포,무인설치,이미지관리,백업,Windows11,AhBiYout,CISNet</p>

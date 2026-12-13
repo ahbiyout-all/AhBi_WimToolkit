@@ -1,0 +1,85 @@
+# Generated application and installer outputs
+/dist/
+/bin/
+/obj/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.cache
+!wimlib/x64/wimlib-imagex.exe
+!wimlib/x64/libwim-15.dll
+!wimlib/x86/wimlib-imagex.exe
+!wimlib/x86/libwim-15.dll
+
+# Local settings, logs, and application-generated images
+/WimSplitter.ini
+/WimSplitter.log
+/WimSplitter.log.bak
+/wimscript.ini
+/wimscript_custom.ini
+/autounattend.xml
+/ei.cfg
+/WinPE_Capture.bat
+/WinPE_Apply.bat
+/WimSplitter_Task.bat
+/WimSplitter_*.txt
+*.wim
+*.esd
+*.swm
+*.iso
+*.msu
+*.cab
+*.sha256
+*.checksum
+
+# Unreviewed downloads, archives, and local screenshots
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.webp
+!wimlib/source/wimlib-1.14.5.tar.gz
+
+# Local-only publish helper; never add this script to GitHub
+/push-to-github.bat
+
+# IDE, operating-system, and temporary files
+/.vs/
+/vendor/
+**/bin/
+**/obj/
+**/node_modules/
+**/__pycache__/
+*.user
+*.suo
+*.tmp
+*.temp
+*.bak
+*.log
+*.lock
+Thumbs.db
+Desktop.ini
+
+# Credentials, signing keys, and private local configuration
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+*.pem
+*.key
+secrets.*
+
+# This application has no Android or iOS build targets.
+*.apk
+*.aab
+*.ipa
+/android/
+/ios/

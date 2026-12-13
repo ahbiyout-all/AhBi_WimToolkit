@@ -1,0 +1,78 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source (Node 24 action runtime)
+        uses: actions/checkout@v5
+
+      - name: Verify release tag and build application
+        shell: pwsh
+        run: |
+          $match = Select-String -Path .\docs\patch_notes.md -Pattern '^### v(?<version>\d+\.\d+\.\d+)(?:\s|$)' | Select-Object -First 1
+          if (-not $match) { throw "Semantic version was not found in patch notes." }
+          $version = $match.Matches[0].Groups["version"].Value
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag $env:GITHUB_REF_NAME does not match latest patch-notes version v$version."
+          }
+          cmd /d /c "build-v5-auto.bat --no-pause"
+          if ($LASTEXITCODE -ne 0) { throw "Application build failed." }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build multi-file Windows installer
+        shell: pwsh
+        run: |
+          $match = Select-String -Path .\docs\patch_notes.md -Pattern '^### v(?<version>\d+\.\d+\.\d+)(?:\s|$)' | Select-Object -First 1
+          if (-not $match) { throw "Semantic version was not found in patch notes." }
+          $version = $match.Matches[0].Groups["version"].Value
+          $outputDirectory = Join-Path $PWD "dist\release"
+          New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
+          $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            $compiler = Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path -LiteralPath $compiler)) { throw "Inno Setup compiler was not found." }
+          & $compiler "/DAppVersion=$version" "/O$outputDirectory" ".\installer\WimSplitter.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
+          $installers = @(Get-ChildItem -LiteralPath $outputDirectory -File)
+          if ($installers.Count -ne 1 -or $installers[0].Name -ne "AhBi_WimToolkit-Setup-v$version.exe") {
+            throw "The release directory must contain only the versioned setup installer."
+          }
+
+      - name: Compute installer SHA-256
+        id: installer-hash
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $installer = Join-Path $PWD "dist\release\AhBi_WimToolkit-Setup-v$version.exe"
+          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) { throw "The expected installer is missing." }
+          $sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha256 -notmatch '^[0-9a-f]{64}$') { throw "The installer SHA-256 is invalid." }
+          "sha256=$sha256" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Create GitHub release with installer asset only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALLER_SHA256: ${{ steps.installer-hash.outputs.sha256 }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $installer = Join-Path $PWD "dist\release\AhBi_WimToolkit-Setup-v$version.exe"
+          if (-not (Test-Path -LiteralPath $installer)) { throw "The expected installer asset is missing." }
+          $currentHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($currentHash -ne $env:INSTALLER_SHA256) { throw "Installer changed after SHA-256 verification." }
+          $hashNote = "Installer SHA-256: ``$currentHash``"
+          gh release create $env:GITHUB_REF_NAME $installer --title "AhBi_WimToolkit v$version" --generate-notes --notes $hashNote
